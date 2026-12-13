@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060811">
+<title>SeedAim Scanner</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#060811;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+:root{--violet:#8b5cf6;--cyan:#23d5ff;--green:#35f2b4;--red:#ff5c7c;--gold:#fbbf24;--blue:#4fc3ff;--line:rgba(255,255,255,0.09);--radius:18px}
+.app{max-width:520px;margin:0 auto;padding:16px 12px 100px;min-height:100vh}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:linear-gradient(145deg,rgba(139,92,246,.18),rgba(0,200,248,.08));border:1px solid rgba(139,92,246,.30);display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.30),0 0 16px rgba(139,92,246,.14);font-size:20px;font-weight:900;color:#c4b5fd}
+.brand-text{min-width:0}
+.brand-name{font-size:18px;font-weight:900;letter-spacing:-.4px;color:#f8f9ff}
+.brand-sub{font-size:10px;color:#8590ae;font-weight:600;margin-top:2px}
+.support-btn{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;border:1px solid rgba(139,92,246,.30);background:rgba(139,92,246,.10);color:#c4b8ff}
+.support-btn svg{width:20px;height:20px}
+.network-panel{background:linear-gradient(180deg,rgba(18,21,34,.97),rgba(10,12,22,.98));border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px;position:relative;overflow:hidden}
+.network-panel::before{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(139,92,246,.72),rgba(0,200,248,.64),transparent)}
+.network-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.network-title{display:inline-flex;align-items:center;gap:7px;font-size:9px;font-weight:850;letter-spacing:.5px;text-transform:uppercase;color:#b8c0d3}
+.network-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.network-count{font-size:8px;font-weight:800;letter-spacing:.4px;padding:5px 8px;border-radius:999px;border:1px solid rgba(53,242,180,.25);background:rgba(53,242,180,.08);color:var(--green)}
+.network-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.network-card{display:flex;align-items:center;justify-content:center}
+.network-icon{position:relative;width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:12px;background:linear-gradient(145deg,rgba(29,37,61,.96),rgba(10,14,25,.98));border:1px solid rgba(255,255,255,.075);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 6px 16px rgba(0,0,0,.16)}
+.network-icon img{width:65%;height:65%;object-fit:contain}
+.network-status{position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1px solid rgba(255,255,255,.28);box-shadow:0 0 0 2px rgba(255,92,124,.08),0 0 9px rgba(255,92,124,.68);transition:all .22s ease}
+.network-status.checking{background:#ffb648;animation:checkingBlink .9s ease-in-out infinite}
+.network-status.running{background:var(--green);animation:runningBlink 1.35s ease-in-out infinite}
+@keyframes checkingBlink{0%,100%{opacity:.32;transform:scale(.82)}50%{opacity:1;transform:scale(1.14)}}
+@keyframes runningBlink{0%,100%{opacity:.28;transform:scale(.78)}42%{opacity:1;transform:scale(1.14)}68%{opacity:.55;transform:scale(.94)}}
+.scanner-console{background:linear-gradient(180deg,rgba(12,18,33,.99),rgba(7,11,20,.99));border:1px solid rgba(139,92,246,.25);border-radius:var(--radius);overflow:hidden;margin-bottom:10px;position:relative}
+.scanner-console::before{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,var(--violet),var(--cyan),transparent);opacity:.72}
+.console-header{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 13px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.018)}
+.console-title-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+.console-dots{display:flex;gap:4px}
+.console-dot{width:6px;height:6px;border-radius:50%;background:#3a4254}
+.console-dot:nth-child(1){background:#ff657a}
+.console-dot:nth-child(2){background:#ffbf4b}
+.console-dot:nth-child(3){background:#35f2b4}
+.console-title{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:9px;font-weight:700;color:#8e99af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.console-status{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:5px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);color:#7f899e;font-size:8px;font-weight:850;text-transform:uppercase;letter-spacing:.45px}
+.console-status-dot{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.console-status.running{color:var(--green);border-color:rgba(53,242,180,.22);background:rgba(53,242,180,.08)}
+.console-window{height:240px;overflow-y:auto;padding:12px 15px;background:rgba(4,7,14,.78);font-family:ui-monospace,monospace;font-size:9px;line-height:1.6}
+.console-line{min-height:16px;color:#7f8aa1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.console-line.system{color:#8590a7}
+.console-line.verified{color:var(--green)}
+.console-line.warning{color:#ffb84d}
+.console-line.phrase{color:#c8d0df;opacity:.92}
+.console-line.phrase .muted{color:#59647a}
+.console-line.phrase .cs-ok{color:var(--green);font-weight:700}
+.console-line.found-line{color:var(--gold);background:rgba(251,191,36,.08);border-left:2px solid var(--gold);padding-left:6px;font-weight:700}
+.scan-btn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:15px;background:linear-gradient(110deg,#7657ef 0%,#5d7cff 52%,#21ccef 100%);color:#fff;font-size:13px;font-weight:900;letter-spacing:.5px;border:0;box-shadow:0 14px 34px rgba(104,87,238,.26),inset 0 1px 0 rgba(255,255,255,.24);transition:transform .15s ease;margin-bottom:22px}
+.scan-btn:active{transform:scale(.98)}
+.scan-btn.stop{background:linear-gradient(135deg,#ff4f72,#cf3158);box-shadow:0 14px 34px rgba(255,79,114,.20)}
+.scan-btn svg{width:20px;height:20px}
+.section-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px}
+.section-title{font-size:24px;font-weight:900;letter-spacing:-.6px;color:#fff;line-height:1.05}
+.section-sub{font-size:9px;color:#8590ae;margin-top:4px}
+.section-count{font-size:8px;font-weight:850;letter-spacing:.3px;padding:6px 10px;border-radius:999px;border:1px solid rgba(139,92,246,.22);background:linear-gradient(180deg,rgba(139,92,246,.12),rgba(0,200,248,.04));color:#d8eaff;white-space:nowrap}
+.empty-box{border:1px solid var(--line);border-radius:16px;padding:15px;background:rgba(255,255,255,.015);display:flex;align-items:center;gap:12px}
+.empty-box-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:rgba(139,92,246,.10);color:#9d86ff}
+.empty-box-icon svg{width:20px;height:20px}
+.empty-box-title{font-size:12px;font-weight:800;color:#f1f5fb}
+.empty-box-desc{font-size:10px;color:#8590ae;margin-top:3px;line-height:1.4}
+.found-list{display:grid;gap:8px;margin-bottom:22px}
+.found-card{border:1px solid rgba(251,191,36,.30);border-radius:15px;padding:12px;background:radial-gradient(circle at 100% 0%,rgba(251,191,36,.10),transparent 55%),linear-gradient(180deg,rgba(18,21,34,.97),rgba(10,12,22,.98))}
+.found-card-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.found-card-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.30)}
+.found-card-icon img{width:20px;height:20px}
+.found-card-info{flex:1;min-width:0}
+.found-card-net{font-size:11px;font-weight:850;color:#fff;line-height:1.2}
+.found-card-bal{font-size:12px;font-weight:900;color:var(--green);margin-top:2px}
+.found-card-usd{font-size:10px;color:#c8d0df;margin-top:1px}
+.found-card-phrase{font-family:ui-monospace,monospace;font-size:10px;line-height:1.5;color:#d8eaff;padding:8px 10px;border-radius:10px;background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.16);word-break:break-word}
+.empty-card{border:1px solid var(--line);border-radius:15px;padding:11px 12px;background:linear-gradient(180deg,rgba(18,21,34,.97),rgba(10,12,22,.98));display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;margin-bottom:8px}
+.empty-card-icon{width:36px;height:36px;flex:0 0 36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(139,92,246,.18),rgba(0,200,248,.055));border:1px solid rgba(139,92,246,.20)}
+.empty-card-icon img{width:20px;height:20px}
+.empty-card-main{min-width:0}
+.empty-card-net{font-size:10px;font-weight:850;color:#f5f7fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty-card-addr{font-family:ui-monospace,monospace;font-size:8px;color:#8590ae;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty-card-bal{font-size:10px;font-weight:800;text-align:right;white-space:nowrap}
+.empty-card-bal.blue{color:var(--blue)}
+.empty-card-bal.red{color:var(--red)}
+.empty-card-bal.gold{color:var(--gold)}
+.empty-card-bal.green{color:var(--green)}
+.wallet-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s ease, visibility .25s ease}
+.wallet-modal.open{visibility:visible;opacity:1;pointer-events:auto}
+.wallet-modal-backdrop{position:absolute;inset:0;background:rgba(2,4,10,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.wallet-modal-sheet{position:relative;z-index:2;width:min(100%,500px);max-height:92vh;overflow-y:auto;border:1px solid rgba(139,92,246,.26);border-bottom:0;border-radius:24px 24px 0 0;background:radial-gradient(circle at 82% 0%,rgba(139,92,246,.22),transparent 38%),linear-gradient(180deg,rgba(18,21,34,.995),rgba(7,9,16,.998));box-shadow:0 -30px 95px rgba(0,0,0,.72);padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
+.wallet-modal-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.wallet-modal-icon{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(139,92,246,.24),rgba(0,200,248,.08));border:1px solid rgba(139,92,246,.26)}
+.wallet-modal-icon img{width:24px;height:24px}
+.wallet-modal-title{flex:1;min-width:0}
+.wallet-modal-label{font-size:9px;color:#8d98aa;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+.wallet-modal-name{font-size:17px;font-weight:900;color:#fff;margin-top:2px;letter-spacing:-.3px}
+.wallet-modal-close{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:#aeb8ca}
+.wallet-modal-close svg{width:16px;height:16px}
+.wallet-modal-address{margin-bottom:14px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);font-family:ui-monospace,monospace;font-size:9px;color:#c8d0df;word-break:break-all;cursor:pointer}
+.wallet-modal-address small{display:block;font-size:8px;color:#59647a;font-weight:700;letter-spacing:.5px;margin-bottom:4px;text-transform:uppercase}
+.wallet-modal-phrase-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.wallet-modal-phrase-label span:first-child{font-size:11px;font-weight:850;color:#fff}
+.wallet-modal-phrase-label .badge{font-size:8px;font-weight:900;padding:4px 8px;border-radius:999px;background:rgba(53,242,180,.12);color:var(--green);border:1px solid rgba(53,242,180,.30)}
+.wallet-phrase-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.wallet-phrase-word{min-height:36px;padding:6px 8px;display:flex;align-items:center;gap:5px;border-radius:9px;background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.18);font-family:ui-monospace,monospace;font-size:11px;color:#d8eaff;overflow:hidden}
+.wallet-phrase-word .idx{flex:0 0 auto;font-size:9px;color:#59647a;font-weight:700}
+.wallet-phrase-word .word{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.wallet-copy-btn{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;border:0;background:linear-gradient(135deg,#35f2b4 0%,#00c8f8 100%);color:#0a0d15;font-size:13px;font-weight:900;box-shadow:0 10px 24px rgba(53,242,180,.20)}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);z-index:10000;padding:10px 16px;border-radius:12px;background:rgba(15,19,32,.98);border:1px solid rgba(139,92,246,.30);color:#fff;font-size:11px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s ease, transform .25s ease}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:380px){.section-title{font-size:22px}.console-window{height:220px}.wallet-phrase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<!-- Access Denied screen -->
+<div id="auth-check" style="position:fixed;inset:0;background:#060811;display:none;align-items:center;justify-content:center;z-index:99999;color:#f8fafc;font-family:sans-serif;flex-direction:column;gap:16px;padding:20px;text-align:center;">
+  <h1 style="color:#ff5c7c;font-size:22px;">Access Restricted</h1>
+  <p style="color:#8590ae;font-size:13px;">This scanner is private.<br>Only the owner can access it.</p>
+</div>
+
+<div class="app" id="main-app" style="display:none;">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div class="brand-text">
+        <div class="brand-name">SeedAim</div>
+        <div class="brand-sub">Cloud Scanner</div>
+      </div>
+    </div>
+    <a class="support-btn" href="https://t.me/MahlinSeed_bot" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+    </a>
+  </header>
+
+  <div class="network-panel">
+    <div class="network-header">
+      <div class="network-title"><span class="network-dot"></span>Active Networks</div>
+      <div class="network-count" id="network-count">— chains</div>
+    </div>
+    <div class="network-grid" id="network-grid"></div>
+  </div>
+
+  <div class="scanner-console">
+    <div class="console-header">
+      <div class="console-title-wrap">
+        <div class="console-dots"><span class="console-dot"></span><span class="console-dot"></span><span class="console-dot"></span></div>
+        <div class="console-title">seedaim-cloud / scanner</div>
+      </div>
+      <div class="console-status" id="status-pill">
+        <span class="console-status-dot"></span>
+        <span id="status-text">Ready</span>
+      </div>
+    </div>
+    <div class="console-window" id="console-window">
+      <div class="console-line system">Cloud core standby. Press START to begin scan.</div>
+    </div>
+  </div>
+
+  <button class="scan-btn" id="scan-btn">
+    <svg id="scan-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 11 7-11 7V5Z"/></svg>
+    <span id="scan-text">START SCAN</span>
+  </button>
+
+  <div class="section-title-row">
+    <div>
+      <div class="section-title">Found addresses</div>
+      <div class="section-sub">Wallets with non-zero balance</div>
+    </div>
+    <div class="section-count" id="found-count">0 found</div>
+  </div>
+
+  <div id="found-list"></div>
+
+  <div class="section-title-row">
+    <div>
+      <div class="section-title">Recent wallets</div>
+      <div class="section-sub">Last 5 checked wallets</div>
+    </div>
+    <div class="section-count" id="empty-count">0 / 5</div>
+  </div>
+
+  <div id="empty-list"></div>
+</div>
+
+<div class="wallet-modal" id="wallet-modal" aria-hidden="true">
+  <div class="wallet-modal-backdrop" data-close></div>
+  <div class="wallet-modal-sheet">
+    <div class="wallet-modal-head">
+      <div class="wallet-modal-icon"><img id="modal-icon" src="" alt=""></div>
+      <div class="wallet-modal-title">
+        <div class="wallet-modal-label">Wallet found</div>
+        <div class="wallet-modal-name" id="modal-name">—</div>
+      </div>
+      <button class="wallet-modal-close" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="wallet-modal-address" id="modal-address" title="Click to copy">
+      <small>Address</small>
+      <span id="modal-address-text">—</span>
+    </div>
+    <div class="wallet-modal-phrase-label">
+      <span>Recovery phrase</span>
+      <span class="badge">Unlocked</span>
+    </div>
+    <div class="wallet-phrase-grid" id="modal-phrase"></div>
+    <button class="wallet-copy-btn" id="modal-copy-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Copy Recovery Phrase
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/buffer@6.0.3/index.min.js"></script>
+<script>
+  window.Buffer = window.Buffer || (typeof buffer !== 'undefined' ? buffer.Buffer : undefined);
+</script>
+<script src="./bip39-wordlist.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
+<script type="module">
+  try {
+    const b39 = await import('https://cdn.jsdelivr.net/npm/@scure/bip39@1.3.0/+esm');
+    const b32 = await import('https://cdn.jsdelivr.net/npm/@scure/bip32@1.4.0/+esm');
+    const btc = await import('https://cdn.jsdelivr.net/npm/@scure/btc-signer@1.3.0/+esm');
+    window.scureBip39 = b39;
+    window.scureBip32 = b32;
+    window.scureBtcSigner = btc;
+  } catch (e) { console.error('[LIB] scure failed:', e); }
+</script>
+<script type="module">
+  try {
+    const sol = await import('https://cdn.jsdelivr.net/npm/@solana/web3.js@1.95.0/+esm');
+    window.solanaWeb3 = sol;
+  } catch (e) { console.error('[LIB] solana failed:', e); }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/tronweb@5.3.2/dist/TronWeb.js"></script>
+
+<script>
+  // ============================================================
+  // TELEGRAM AUTH — ONLY 6355745108 CAN ACCESS
+  // ============================================================
+  const MY_TELEGRAM_ID = 6355745108;
+  const tg = window.Telegram?.WebApp;
+  if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
+
+  setTimeout(() => {
+    const userId = tg?.initDataUnsafe?.user?.id;
+    if (userId && Number(userId) === Number(MY_TELEGRAM_ID)) {
+      document.getElementById('main-app').style.display = 'block';
+    } else {
+      document.getElementById('auth-check').style.display = 'flex';
+    }
+  }, 200);
+</script>
+
+<script src="./app.js"></script>
+</body>
+</html>
